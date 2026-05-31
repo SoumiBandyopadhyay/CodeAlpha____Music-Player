@@ -65,6 +65,9 @@ project-folder/
 
 ## 🧑‍💻 Author
 
+Soumi Bandyopadhyay
+---
+
 Made with HTML, CSS & JavaScript for learning purposes.
 
 ---

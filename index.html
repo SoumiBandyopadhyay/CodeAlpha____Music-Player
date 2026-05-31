@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Music Player</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: url('https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat fixed;
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .player {
+        width: 350px;
+        background: #1f1f2e;
+        padding: 20px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .title {
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .artist {
+        font-size: 14px;
+        color: #bbb;
+        margin-bottom: 15px;
+    }
+
+    .controls button {
+        background: #3a3a5a;
+        border: none;
+        color: white;
+        padding: 10px;
+        margin: 5px;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+
+    .controls button:hover {
+        background: #5757a6;
+    }
+
+    .progress-container {
+        width: 100%;
+        background: #333;
+        border-radius: 5px;
+        cursor: pointer;
+        height: 6px;
+        margin: 10px 0;
+    }
+
+    .progress {
+        height: 6px;
+        background: #7c7cff;
+        width: 0%;
+    }
+
+    .volume {
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    ul {
+        list-style: none;
+        padding: 0;
+        margin-top: 15px;
+        max-height: 120px;
+        overflow-y: auto;
+    }
+
+    ul li {
+        padding: 5px;
+        cursor: pointer;
+        border-bottom: 1px solid #333;
+    }
+
+    ul li:hover {
+        background: #2c2c44;
+    }
+
+    .active {
+        color: #7c7cff;
+    }
+</style>
+</head>
+<body>
+
+<div class="player">
+    <div class="title" id="title">Loading...</div>
+    <div class="artist" id="artist"></div>
+
+    <audio id="audio"></audio>
+
+    <div class="progress-container" onclick="setProgress(event)">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div class="controls">
+        <button onclick="prevSong()">⏮</button>
+        <button onclick="togglePlay()" id="playBtn">▶</button>
+        <button onclick="nextSong()">⏭</button>
+    </div>
+
+    <input type="range" class="volume" min="0" max="1" step="0.01" onchange="setVolume(this.value)">
+
+    <ul id="playlist"></ul>
+</div>
+
+<script>
+const songs = [
+    {
+        title: "Calm Waves",
+        artist: "Nature Beats",
+        src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+    },
+    {
+        title: "Night Drive",
+        artist: "AudioLane",
+        src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+    },
+    {
+        title: "Peaceful Morning",
+        artist: "Calm Studio",
+        src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3"
+    },
+    {
+        title: "Deep Focus",
+        artist: "Brain Music",
+        src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3"
+    }
+];
+
+let currentIndex = 0;
+const audio = document.getElementById("audio");
+const title = document.getElementById("title");
+const artist = document.getElementById("artist");
+const progress = document.getElementById("progress");
+const playBtn = document.getElementById("playBtn");
+const playlistEl = document.getElementById("playlist");
+let isPlaying = false;
+let autoplay = true;
+
+function loadSong(index) {
+    const song = songs[index];
+    title.innerText = song.title;
+    artist.innerText = song.artist;
+    audio.src = song.src;
+    highlightPlaylist();
+}
+
+function playSong() {
+    audio.play();
+    isPlaying = true;
+    playBtn.innerText = "⏸";
+}
+
+function pauseSong() {
+    audio.pause();
+    isPlaying = false;
+    playBtn.innerText = "▶";
+}
+
+function togglePlay() {
+    isPlaying ? pauseSong() : playSong();
+}
+
+function nextSong() {
+    currentIndex = (currentIndex + 1) % songs.length;
+    loadSong(currentIndex);
+    playSong();
+}
+
+function prevSong() {
+    currentIndex = (currentIndex - 1 + songs.length) % songs.length;
+    loadSong(currentIndex);
+    playSong();
+}
+
+function setVolume(value) {
+    audio.volume = value;
+}
+
+audio.addEventListener("timeupdate", () => {
+    const percent = (audio.currentTime / audio.duration) * 100;
+    progress.style.width = percent + "%";
+});
+
+function setProgress(e) {
+    const width = e.currentTarget.clientWidth;
+    const clickX = e.offsetX;
+    audio.currentTime = (clickX / width) * audio.duration;
+}
+
+audio.addEventListener("ended", () => {
+    if (autoplay) nextSong();
+});
+
+function renderPlaylist() {
+    playlistEl.innerHTML = "";
+    songs.forEach((song, index) => {
+        const li = document.createElement("li");
+        li.innerText = song.title + " - " + song.artist;
+        li.onclick = () => {
+            currentIndex = index;
+            loadSong(index);
+            playSong();
+        };
+        playlistEl.appendChild(li);
+    });
+}
+
+function highlightPlaylist() {
+    Array.from(playlistEl.children).forEach((li, index) => {
+        li.classList.toggle("active", index === currentIndex);
+    });
+}
+
+renderPlaylist();
+loadSong(currentIndex);
+</script>
+
+</body>
+</html>
